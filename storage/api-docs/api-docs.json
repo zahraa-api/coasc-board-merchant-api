@@ -1,0 +1,1898 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "COASC Board API",
+        "description": "Versioned APIs for the COASC dashboard and merchant mobile application. Every JSON response uses the status/code/msg/data envelope.",
+        "version": "1.1.0"
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8000",
+            "description": "Configured API server"
+        }
+    ],
+    "paths": {
+        "/api/ping": {
+            "get": {
+                "tags": [
+                    "System"
+                ],
+                "summary": "Ping endpoint",
+                "description": "Returns a success response to verify API is up and running.",
+                "operationId": "3c3540ea208645edc308798448894b8a",
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/SuccessResponse"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/companies": {
+            "get": {
+                "tags": [
+                    "Dashboard - Companies"
+                ],
+                "summary": "List companies with optional filters",
+                "description": "Returns a bounded paginated company list for dashboard review with optional status and merchant filters.",
+                "operationId": "f8286d259a20577e4146100f0eecc606",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter by status (pending-approval, verified)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "pending-approval",
+                                "verified"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "merchant_id",
+                        "in": "query",
+                        "description": "Filter by specific merchant ID",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/SuccessResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ForbiddenResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/admin/companies/{company}/approve-version": {
+            "post": {
+                "tags": [
+                    "Dashboard - Companies"
+                ],
+                "summary": "Approve a new company version and archive the old one",
+                "description": "Atomically verifies the selected draft version and archives its parent version when present.",
+                "operationId": "58a62a467632d198d0f5e12481328d24",
+                "parameters": [
+                    {
+                        "name": "company",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "note"
+                                ],
+                                "properties": {
+                                    "note": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/SuccessResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ForbiddenResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationErrorResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerErrorResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/admin/companies/{company}/version-history": {
+            "get": {
+                "tags": [
+                    "Dashboard - Companies"
+                ],
+                "summary": "Get version history for a specific company",
+                "description": "Returns all versions in the selected company revision chain ordered by version descending.",
+                "operationId": "a7e5f3703cad6c8d1742e1e80abf91d2",
+                "parameters": [
+                    {
+                        "name": "company",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/CompanyCollectionResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ForbiddenResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/admin/companies/{company}": {
+            "delete": {
+                "tags": [
+                    "Dashboard - Companies"
+                ],
+                "summary": "Soft-delete a company",
+                "description": "Soft-deletes a company unless an attestation request references it.",
+                "operationId": "aff1ca2222add7cba5337d78a01c20ea",
+                "parameters": [
+                    {
+                        "name": "company",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/SuccessResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ForbiddenResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationErrorResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerErrorResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/admin/merchants": {
+            "get": {
+                "tags": [
+                    "Dashboard - Merchants"
+                ],
+                "summary": "List merchants with filtering and pagination",
+                "description": "Returns a bounded paginated merchant list with optional location, blocked-state, and escaped text filters.",
+                "operationId": "fac674e9c2617aa4bf98d2ea1eceb50f",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15,
+                            "maximum": 100
+                        }
+                    },
+                    {
+                        "name": "province_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "district_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "is_blocked",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/SuccessResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ForbiddenResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Dashboard - Merchants"
+                ],
+                "summary": "Create a new merchant",
+                "description": "Creates a merchant account from validated dashboard input.",
+                "operationId": "16a80e1d5230a4cf27d91b622944c382",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "phone_prefix",
+                                    "phone"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "phone_prefix": {
+                                        "type": "string"
+                                    },
+                                    "phone": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "nullable": true
+                                    },
+                                    "province_id": {
+                                        "type": "integer",
+                                        "nullable": true
+                                    },
+                                    "district_id": {
+                                        "type": "integer",
+                                        "nullable": true
+                                    },
+                                    "address_details": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "$ref": "#/components/responses/MerchantCreatedResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ForbiddenResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationErrorResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/admin/merchants/{merchant}": {
+            "get": {
+                "tags": [
+                    "Dashboard - Merchants"
+                ],
+                "summary": "Get merchant details",
+                "description": "Returns one merchant with province and district details.",
+                "operationId": "893b30639a366e1c1d74103bcede2376",
+                "parameters": [
+                    {
+                        "name": "merchant",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/MerchantResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ForbiddenResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Dashboard - Merchants"
+                ],
+                "summary": "Update an existing merchant",
+                "description": "Updates the selected merchant using validated dashboard fields.",
+                "operationId": "0d89a5cd90f9e5388a14313bff9ddcce",
+                "parameters": [
+                    {
+                        "name": "merchant",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "phone_prefix": {
+                                        "type": "string"
+                                    },
+                                    "phone": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "nullable": true
+                                    },
+                                    "province_id": {
+                                        "type": "integer",
+                                        "nullable": true
+                                    },
+                                    "district_id": {
+                                        "type": "integer",
+                                        "nullable": true
+                                    },
+                                    "address_details": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/MerchantResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ForbiddenResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationErrorResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Dashboard - Merchants"
+                ],
+                "summary": "Soft-delete a merchant",
+                "description": "Soft-deletes the selected merchant after policy authorization.",
+                "operationId": "0826c04dd91dbd430dbd528f32303bd9",
+                "parameters": [
+                    {
+                        "name": "merchant",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/SuccessResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ForbiddenResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/admin/merchants/{merchant}/login-locations": {
+            "get": {
+                "tags": [
+                    "Dashboard - Merchants"
+                ],
+                "summary": "Get GPS login logs for a merchant",
+                "description": "Returns up to 50 most recent merchant login records that contain GPS coordinates.",
+                "operationId": "185e54e045868243a900f1b00d5fec4a",
+                "parameters": [
+                    {
+                        "name": "merchant",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/SuccessResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ForbiddenResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/admin/merchants/{merchant}/unblock": {
+            "post": {
+                "tags": [
+                    "Dashboard - Merchants"
+                ],
+                "summary": "Unblock a merchant",
+                "description": "Clears the merchant block state, revokes existing tokens, and records the administrator and reason.",
+                "operationId": "28222bbec643e0f994b1d8f5bfb24174",
+                "parameters": [
+                    {
+                        "name": "merchant",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "unblock_reason"
+                                ],
+                                "properties": {
+                                    "unblock_reason": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/SuccessResponse"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequestResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ForbiddenResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationErrorResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/auth/request-otp": {
+            "post": {
+                "tags": [
+                    "Mobile - Authentication"
+                ],
+                "summary": "Request a merchant login OTP",
+                "description": "Generates a short-lived OTP, delivers it through OTPIQ when enabled, and stores only a hash for later verification.",
+                "operationId": "d1ddd241265c556c8d70318544daa670",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OtpRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/OtpRequestedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ForbiddenResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationErrorResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/BadGatewayResponse"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/verify-otp": {
+            "post": {
+                "tags": [
+                    "Mobile - Authentication"
+                ],
+                "summary": "Verify OTP and create a merchant session",
+                "description": "Verifies the newest active OTP under a database lock, enforces attempt limits, creates the merchant when needed, records login context, and returns a Sanctum token.",
+                "operationId": "1c558240cab99f2f1db741e7bb8561c3",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OtpVerificationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/OtpVerifiedResponse"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequestResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ForbiddenResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationErrorResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    }
+                }
+            }
+        },
+        "/api/v1/companies": {
+            "get": {
+                "tags": [
+                    "Mobile - Companies"
+                ],
+                "summary": "List active companies for the authenticated merchant",
+                "description": "Returns only the authenticated merchant’s active, non-archived companies with district and import-license data.",
+                "operationId": "4ba8138a9f6764c4e2d6bdb1776bef50",
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/CompanyCollectionResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ForbiddenResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Mobile - Companies"
+                ],
+                "summary": "Create a new company with import license",
+                "description": "Creates an unverified first company version and stores its required PDF import license.",
+                "operationId": "52b62c8de7fb054ff112db5b4c4d97eb",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "company_name",
+                                    "importer_code",
+                                    "district_id",
+                                    "import_license_file"
+                                ],
+                                "properties": {
+                                    "company_name": {
+                                        "type": "string"
+                                    },
+                                    "importer_code": {
+                                        "type": "string"
+                                    },
+                                    "district_id": {
+                                        "type": "integer"
+                                    },
+                                    "import_license_file": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "$ref": "#/components/responses/CompanyCreatedResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ForbiddenResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationErrorResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/companies/{company}": {
+            "get": {
+                "tags": [
+                    "Mobile - Companies"
+                ],
+                "summary": "Get company details",
+                "description": "Returns a company owned by the authenticated merchant with its district and import license.",
+                "operationId": "13baf634da0d6e958c8d5f93c35ff8b4",
+                "parameters": [
+                    {
+                        "name": "company",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/CompanyResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ForbiddenResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Mobile - Companies"
+                ],
+                "summary": "Update a company (creates draft revision if verified)",
+                "description": "Updates an unverified company in place or creates a new unverified revision when the current version is verified.",
+                "operationId": "79aacb3c38888c2e6f21fb9a88482404",
+                "parameters": [
+                    {
+                        "name": "company",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "company_name": {
+                                        "type": "string"
+                                    },
+                                    "importer_code": {
+                                        "type": "string"
+                                    },
+                                    "district_id": {
+                                        "type": "integer"
+                                    },
+                                    "import_license_file": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/CompanyResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ForbiddenResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationErrorResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Mobile - Companies"
+                ],
+                "summary": "Soft-delete a company (blocked if linked to attestation requests)",
+                "description": "Soft-deletes an owned company unless an attestation request references it.",
+                "operationId": "bfeeddca5845a3d09afda010f6125516",
+                "parameters": [
+                    {
+                        "name": "company",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/SuccessResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/ForbiddenResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationErrorResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/locations/provinces": {
+            "get": {
+                "tags": [
+                    "Mobile - Locations"
+                ],
+                "summary": "Get active provinces",
+                "description": "Returns active provinces ordered by Arabic name.",
+                "operationId": "6c041df43abc971c7ec80c3d9d81cb04",
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/ProvinceCollectionResponse"
+                    }
+                }
+            }
+        },
+        "/api/v1/locations/districts": {
+            "get": {
+                "tags": [
+                    "Mobile - Locations"
+                ],
+                "summary": "Get active districts by province",
+                "description": "Returns active districts belonging to the requested province, ordered by Arabic name.",
+                "operationId": "fc44292e6d1e44952e3757d7b637b280",
+                "parameters": [
+                    {
+                        "name": "province_id",
+                        "in": "query",
+                        "description": "Existing province identifier.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/DistrictCollectionResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/v1/profile": {
+            "get": {
+                "tags": [
+                    "Mobile - Profile"
+                ],
+                "summary": "Get merchant profile",
+                "description": "Returns the authenticated merchant with loaded province and district details.",
+                "operationId": "3e5b515747347d94e8bf2499234f01e4",
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/MerchantResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Mobile - Profile"
+                ],
+                "summary": "Update merchant profile",
+                "description": "Updates validated merchant identity and contact fields.",
+                "operationId": "f4ab68d86af0b6e28e3594bfcb37f5ae",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/MerchantResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationErrorResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/profile/address": {
+            "put": {
+                "tags": [
+                    "Mobile - Profile"
+                ],
+                "summary": "Update merchant address",
+                "description": "Updates the merchant address after validating that the district belongs to the selected province.",
+                "operationId": "2386e8810de5c370e9036d348914f46c",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "province_id": {
+                                        "type": "integer"
+                                    },
+                                    "district_id": {
+                                        "type": "integer"
+                                    },
+                                    "address_details": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/MerchantResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthenticatedResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationErrorResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitedResponse"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "ApiSuccessResponse": {
+                "required": [
+                    "status",
+                    "code",
+                    "msg",
+                    "data"
+                ],
+                "properties": {
+                    "status": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "code": {
+                        "type": "integer",
+                        "example": 200
+                    },
+                    "msg": {
+                        "type": "string",
+                        "example": "Operation completed successfully."
+                    },
+                    "data": {
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "ApiErrorResponse": {
+                "required": [
+                    "status",
+                    "code",
+                    "msg",
+                    "data"
+                ],
+                "properties": {
+                    "status": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "code": {
+                        "type": "integer",
+                        "example": 400
+                    },
+                    "msg": {
+                        "type": "string",
+                        "example": "Request failed."
+                    },
+                    "data": {
+                        "example": null,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "ValidationErrorResponse": {
+                "required": [
+                    "status",
+                    "code",
+                    "msg",
+                    "data"
+                ],
+                "properties": {
+                    "status": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "code": {
+                        "type": "integer",
+                        "example": 422
+                    },
+                    "msg": {
+                        "type": "string",
+                        "example": "Validation failed."
+                    },
+                    "data": {
+                        "type": "object",
+                        "example": {
+                            "phone": [
+                                "The phone field is required."
+                            ]
+                        },
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "PaginationMeta": {
+                "required": [
+                    "total",
+                    "per_page",
+                    "current_page",
+                    "last_page"
+                ],
+                "properties": {
+                    "total": {
+                        "type": "integer",
+                        "example": 42
+                    },
+                    "per_page": {
+                        "type": "integer",
+                        "example": 15
+                    },
+                    "current_page": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "last_page": {
+                        "type": "integer",
+                        "example": 3
+                    }
+                },
+                "type": "object"
+            },
+            "OtpRequest": {
+                "required": [
+                    "phone_prefix",
+                    "phone"
+                ],
+                "properties": {
+                    "phone_prefix": {
+                        "description": "International dialing prefix including +.",
+                        "type": "string",
+                        "example": "+964"
+                    },
+                    "phone": {
+                        "description": "Subscriber number without the dialing prefix.",
+                        "type": "string",
+                        "example": "7701234567"
+                    }
+                },
+                "type": "object"
+            },
+            "OtpVerificationRequest": {
+                "required": [
+                    "phone_prefix",
+                    "phone",
+                    "otp_code"
+                ],
+                "properties": {
+                    "phone_prefix": {
+                        "type": "string",
+                        "example": "+964"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "example": "7701234567"
+                    },
+                    "otp_code": {
+                        "type": "string",
+                        "example": "123456"
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 33.3152,
+                        "nullable": true
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 44.3661,
+                        "nullable": true
+                    },
+                    "location_accuracy": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 12.5,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "Province": {
+                "required": [
+                    "id",
+                    "name_ar",
+                    "name_en",
+                    "is_active"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name_ar": {
+                        "type": "string",
+                        "example": "بغداد"
+                    },
+                    "name_en": {
+                        "type": "string",
+                        "example": "Baghdad"
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
+            },
+            "District": {
+                "required": [
+                    "id",
+                    "province_id",
+                    "name_ar",
+                    "name_en",
+                    "is_active"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 10
+                    },
+                    "province_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name_ar": {
+                        "type": "string",
+                        "example": "الكرخ"
+                    },
+                    "name_en": {
+                        "type": "string",
+                        "example": "Al-Karkh"
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
+            },
+            "Merchant": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "New Merchant"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "nullable": true
+                    },
+                    "phone_prefix": {
+                        "type": "string",
+                        "example": "+964"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "example": "7701234567"
+                    },
+                    "province": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Province"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "district": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/District"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "address_details": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "is_blocked": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "last_login_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "Company": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "company_name": {
+                        "type": "string",
+                        "example": "Example Trading Company"
+                    },
+                    "importer_code": {
+                        "type": "string",
+                        "example": "IQ-IMP-123456"
+                    },
+                    "district": {
+                        "$ref": "#/components/schemas/District"
+                    },
+                    "is_verified": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "version": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "ProvinceCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/Province"
+                }
+            },
+            "DistrictCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/District"
+                }
+            },
+            "CompanyCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/Company"
+                }
+            },
+            "OtpLoginData": {
+                "required": [
+                    "merchant",
+                    "token",
+                    "is_new_user"
+                ],
+                "properties": {
+                    "merchant": {
+                        "$ref": "#/components/schemas/Merchant"
+                    },
+                    "token": {
+                        "type": "string",
+                        "example": "1|sanctum-plain-text-token"
+                    },
+                    "is_new_user": {
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "responses": {
+            "SuccessResponse": {
+                "description": "Operation completed successfully.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiSuccessResponse"
+                        }
+                    }
+                }
+            },
+            "CreatedResponse": {
+                "description": "Resource created successfully.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiSuccessResponse"
+                        }
+                    }
+                }
+            },
+            "BadRequestResponse": {
+                "description": "Invalid request or OTP.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiErrorResponse"
+                        }
+                    }
+                }
+            },
+            "UnauthenticatedResponse": {
+                "description": "Authentication is required.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiErrorResponse"
+                        }
+                    }
+                }
+            },
+            "ForbiddenResponse": {
+                "description": "The action is forbidden.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiErrorResponse"
+                        }
+                    }
+                }
+            },
+            "NotFoundResponse": {
+                "description": "The resource was not found.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiErrorResponse"
+                        }
+                    }
+                }
+            },
+            "ValidationErrorResponse": {
+                "description": "The submitted data is invalid.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ValidationErrorResponse"
+                        }
+                    }
+                }
+            },
+            "RateLimitedResponse": {
+                "description": "The configured request limit was exceeded.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiErrorResponse"
+                        }
+                    }
+                }
+            },
+            "ServerErrorResponse": {
+                "description": "An unexpected server error occurred.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiErrorResponse"
+                        }
+                    }
+                }
+            },
+            "BadGatewayResponse": {
+                "description": "The OTP delivery provider is unavailable.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiErrorResponse"
+                        }
+                    }
+                }
+            },
+            "OtpRequestedResponse": {
+                "description": "OTP sent successfully. In non-production environments, data may contain dev_otp.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/ApiSuccessResponse"
+                                },
+                                {
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string",
+                                            "example": "OTP sent successfully"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "dev_otp": {
+                                                    "type": "string",
+                                                    "example": "123456"
+                                                }
+                                            },
+                                            "type": "object",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "OtpVerifiedResponse": {
+                "description": "OTP verified and merchant session created.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/ApiSuccessResponse"
+                                },
+                                {
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string",
+                                            "example": "Login successful"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/OtpLoginData"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "MerchantResponse": {
+                "description": "Merchant operation completed successfully.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/ApiSuccessResponse"
+                                },
+                                {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Merchant"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "MerchantCreatedResponse": {
+                "description": "Merchant created successfully.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/ApiSuccessResponse"
+                                },
+                                {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 201
+                                        },
+                                        "msg": {
+                                            "type": "string",
+                                            "example": "Merchant created successfully"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Merchant"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "CompanyResponse": {
+                "description": "Company operation completed successfully.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/ApiSuccessResponse"
+                                },
+                                {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Company"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "CompanyCreatedResponse": {
+                "description": "Company created successfully.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/ApiSuccessResponse"
+                                },
+                                {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 201
+                                        },
+                                        "msg": {
+                                            "type": "string",
+                                            "example": "Company created successfully"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Company"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "CompanyCollectionResponse": {
+                "description": "Companies retrieved successfully.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/ApiSuccessResponse"
+                                },
+                                {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CompanyCollection"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "ProvinceCollectionResponse": {
+                "description": "Provinces retrieved successfully.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/ApiSuccessResponse"
+                                },
+                                {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProvinceCollection"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "DistrictCollectionResponse": {
+                "description": "Districts retrieved successfully.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/ApiSuccessResponse"
+                                },
+                                {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/DistrictCollection"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "securitySchemes": {
+            "sanctum": {
+                "type": "http",
+                "description": "Sanctum personal access token returned by OTP verification.",
+                "bearerFormat": "Token",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "System",
+            "description": "Service health endpoints."
+        },
+        {
+            "name": "Dashboard - Merchants",
+            "description": "Dashboard administration of merchant accounts and login activity."
+        },
+        {
+            "name": "Dashboard - Companies",
+            "description": "Dashboard review, approval, history, and deletion of merchant companies."
+        },
+        {
+            "name": "Mobile - Authentication",
+            "description": "Merchant mobile OTP request and verification endpoints."
+        },
+        {
+            "name": "Mobile - Profile",
+            "description": "Authenticated merchant profile and address management."
+        },
+        {
+            "name": "Mobile - Locations",
+            "description": "Public province and district lookup data."
+        },
+        {
+            "name": "Mobile - Companies",
+            "description": "Authenticated merchant company registration and lifecycle management."
+        }
+    ]
+}
